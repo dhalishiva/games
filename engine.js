@@ -1,6 +1,7 @@
 'use strict';
 const $=s=>document.querySelector(s), canvas=$('#screen'), c=canvas.getContext('2d',{alpha:false});
-const W=400,TAU=2*Math.PI,rand=(a,b)=>a+(b-a)*Math.random(),pick=a=>a[Math.floor(Math.random()*a.length)],
+let W=400;
+const TAU=2*Math.PI,rand=(a,b)=>a+(b-a)*Math.random(),pick=a=>a[Math.floor(Math.random()*a.length)],
  clamp=(n,a,b)=>Math.min(b,Math.max(a,n)), dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 let H=760,game,id=0,mode='home',clock=0,particles=[],labels=[],shake=0,keys={},pointer=null;
 const makers=[],lime='#c4ff49',ice='#62f7ff',gold='#ffda65',pink='#ff547b';
@@ -67,10 +68,9 @@ function hit(){shake=6;tone(125,28,.45,'sawtooth',.1);tone(63,21,.7,'triangle',.
 function chime(k=1){tone(579*k,620*k);tone(870*k,925*k,.28,'sine',.055,.07)}
 function music(){
  if(!audio||muted||clock<nextBeat)return;
- let soft=id>=3,f=[110,82.41,98,146.83,130.81][id],m=[1,1.5,2,2.4,1.5,2,3,2.67],b=beat++;
- let root=f*[1,.8,1.2,.89][Math.floor(b/16)%4];nextBeat=clock+[.128,.116,.145,.225,.24][id];
+ let soft=id>=3,f=[110,82.41,98,146.83,130.81,164.81][id],m=[1,1.5,2,2.4,1.5,2,3,2.67],b=beat++;
+ let root=f*[1,.8,1.2,.89][Math.floor(b/16)%4];nextBeat=clock+[.128,.116,.145,.225,.24,.136][id];
  if(b%4===0)tone(root,root,.46,'triangle',.043);
  if(b%2===0||b%7===0){let n=m[(b+Math.floor(b/8))%8]*root*2;tone(n,n,soft?.82:.29,soft?'sine':'triangle',.016)}
  if(!soft&&b%4===0)tone(135,35,.16,'sine',.077)
 }
-
