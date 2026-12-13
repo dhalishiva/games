@@ -61,7 +61,7 @@ function sheet(kicker,title,body,actions='',close=true){
 function leave(){
  if(!modal)return;
  clearTimeout(endingTimer);modal=false;$('overlay').hidden=true;$('game').inert=false;
- resetInput();hud();last=performance.now();
+ resetInput();if(!active)return;hud();last=performance.now();
  if(afterRead){let fn=afterRead;afterRead=null;fn()}
 }
 function info(title,body){sheet(rooms[state.room],title,'<p>'+body+'</p>',btn('Keep searching','leave()',true))}

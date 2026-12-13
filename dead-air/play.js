@@ -1,4 +1,5 @@
 'use strict';
+let prevRender='',refreshAt=0;
 let ac,bus,ambience,muted=false,last=0,time=0,stepTime=0,flash=0,storm=8,fade=0,scare=0;
 let keys={},stick=null,look=null,axes=[0,0],markers=[],focus=null,destination=null,route=[],notice=0,anim;
 try{muted=localStorage.getItem('volt-silent')==='1'}catch{}
@@ -61,7 +62,7 @@ function newCase(){
 function begin(resume){
  cancelAnimationFrame(anim);clearTimeout(endingTimer);state=resume?load():fresh();state=state||fresh();
  audioOn();afterRead=null;active=true;modal=false;time=0;last=performance.now();
- $('game').hidden=false;$('game').inert=false;$('splash').hidden=$('overlay').hidden=true;
+ prevRender='';refreshAt=0;$('game').hidden=false;$('game').inert=false;$('splash').hidden=$('overlay').hidden=true;
  resize();enter(state.room);anim=requestAnimationFrame(frame);
  if(!resume)sheet('Hotel Vesper · 02:17','Find Iris',
  '<p>Search the hotel for your sister. Start at the reception desk.</p><p><b>Drag</b> to look around. Use the stick to walk, or <b>tap a gold diamond</b> to approach and inspect it. The book keeps your clues and hints.</p>',
@@ -94,7 +95,7 @@ function approach(p){
  if(list.length)tell(names[p.id],1.6)
 }
 function move(dt){
- let speed=dt*2.66,moving=false;
+ let speed=dt*(destination?3.35:2.66),moving=false;
  let dx=axes[0]+(+!!keys.d)-(+!!keys.a),dz=axes[1]+(+!!keys.w)-(+!!keys.s)+(+!!keys.arrowup)-(+!!keys.arrowdown);
  let turn=(+!!keys.arrowright)-(+!!keys.arrowleft);
  if(dx||dz||turn){destination=null;route=[]}
@@ -197,9 +198,11 @@ function targets(){
 }
 function frame(now){
  anim=requestAnimationFrame(frame);
- let dt=Math.min(.058,Math.max(0,(now-last)/1000));last=now;
+ let elapsed=Math.max(0,(now-last)/1000),dt=Math.min(.32,elapsed);last=now;
  if(!active||modal)return;
- time+=dt;move(dt);
+ time+=dt;
+ // Follow the pre-checked path in real time even on slow devices.
+ move(destination?Math.min(elapsed,.62):Math.min(dt,.09));
  if(modal)return;
  fade=Math.max(0,fade-dt);scare=Math.max(0,scare-dt);
  if(ambience)ambience.gain.value=.029+.008*sin(time*.67);
@@ -207,7 +210,11 @@ function frame(now){
  storm-=dt;if(storm<=0){flash=.81;storm=13+Math.random()*16;sound(55,21,2.9,.16,.43)}
  flash=Math.max(0,flash-dt*2);
  let fire=(.82+sin(time*10.8)*.042+sin(time*25)*.025)*(scare>.2?.25:1);
- render(fire,flash);shade();targets()
+ const frameKey=[state.room,eye.x,eye.z,eye.yaw,eye.pitch,width,height,state.power].join('/');
+ if(gl||frameKey!==prevRender||time>=refreshAt||flash>0||scare>0||fade>0){
+  render(fire,flash);prevRender=frameKey;refreshAt=time+.17
+ }
+ shade();targets()
 }
 function joystick(e){
  let r=$('stick').getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;
