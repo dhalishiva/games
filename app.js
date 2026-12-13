@@ -14,7 +14,7 @@ const paths={cup:'M7 4h10v6a5 5 0 0 1-10 0ZM7 6H3q0 6 5 6m9-6h4q0 6-5 6m-4 3v5m-
  pause:'M9 6v12m6-12v12',close:'M6 6l12 12M6 18 18 6'};
 function icon(k){return '<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="'+(k==='pause'?3.5:2)+'" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'}
 $('#records').innerHTML=icon('cup');$('#pause').innerHTML=icon('pause');
-$('#games').innerHTML=games.slice(0,5).map(([n,g,a],i)=>'<button class="card" style="--accent:'+a+'" data-id="'+i+'"><span class="cover c'+i+'"></span><span class="genre">'+g+'</span><span class="cardTitle">'+n+'</span><span class="arrow">'+icon('arrow')+'</span></button>').join('');
+$('#games').innerHTML=games.map(([n,g,a],i)=>'<button class="card" style="--accent:'+a+'" data-id="'+i+'"><span class="cover c'+i+'"></span><span class="genre">'+g+'</span><span class="cardTitle">'+n+'</span><span class="arrow">'+icon('arrow')+'</span></button>').join('');
 const modal=$('#modal'),shade=$('#shade'),stage=$('#stage');
 function controls(){
  for(let b of document.querySelectorAll('.sound')){
@@ -46,7 +46,8 @@ function home(){
 function settings(title){return '<div class="top"><span class="eyebrow">'+title+'</span><button class="round sound"></button><button class="round expand" aria-label="Toggle fullscreen"></button><button class="round" aria-label="Exit to arcade" onclick="home()">'+icon('close')+'</button></div>'}
 function primary(text,fn){return '<button class="primary" onclick="'+fn+'"><i class="play"></i>'+text+'</button>'}
 function secondary(text,fn){return '<button class="secondary" onclick="'+fn+'">'+text+'</button>'}
-$('#records').onclick=()=>{mode='records';dialog(settings('Volt Arcade')+'<h1>Personal bests</h1>'+games.map(([name],i)=>stat(name,get('best'+i)?scoreText(get('best'+i)):'—')).join('')+secondary('Back to arcade','home()'))};
+$('#mystery').onclick=()=>location.assign('dead-air/');
+$('#records').onclick=()=>{mode='records';dialog(settings('Volt Arcade')+'<h1>Personal bests</h1>'+games.map(([name],i)=>stat(name,get('best'+i)?scoreText(get('best'+i)):'—')).join('')+stat('Dead Air',get('best6')?scoreText(get('best6')):'—')+secondary('Back to arcade','home()'))};
 function intro(i){
  id=i;mode='intro';let [name,genre,color,help]=games[id],level=get('level'+id);
  dialog('<div class="banner"><div class="cover c'+id+'"></div>'+settings('')+'</div><div class="eyebrow">'+genre+'</div><h1>'+name+'</h1><p>'+help+'</p>'+
